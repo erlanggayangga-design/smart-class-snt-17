@@ -21,7 +21,7 @@ export default function SettingsPage() {
   const [lateGraceMinutes, setLateGraceMinutes] = useState("0");
   const [duplicateCooldownSeconds, setDuplicateCooldownSeconds] = useState("60");
   const [deviceOfflineTimeoutSeconds, setDeviceOfflineTimeoutSeconds] =
-    useState("120");
+    useState("300");
   const [savingSchedule, setSavingSchedule] = useState(false);
 
   // Pengaturan sekolah

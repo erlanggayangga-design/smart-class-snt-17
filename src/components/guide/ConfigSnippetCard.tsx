@@ -52,12 +52,12 @@ export function ConfigSnippetCard() {
 #define WIFI_SSID               "NAMA_WIFI_SEKOLAH"
 #define WIFI_PASSWORD           "PASSWORD_WIFI_SEKOLAH"
 
-// Ganti dengan IP LAN komputer/server yang menjalankan Presensi
+// Alamat domain Vercel (HTTPS) atau IP LAN server lokal (HTTP)
 #define API_BASE_URL            "${origin}"
 
 #define DEVICE_ID               "${deviceIdValue}"
 #define DEVICE_API_KEY          "${apiKeyValue}"
-#define FIRMWARE_VERSION        "1.2.0"
+#define FIRMWARE_VERSION        "1.3.0"
 
 // Pin SPI ESP32 <-> MFRC522 (Logika 3.3V)
 #define RFID_SS_PIN             5
@@ -71,9 +71,9 @@ export function ConfigSnippetCard() {
 #define BUZZER_PIN              15
 
 #define CARD_COOLDOWN_MS        5000UL
-#define HEARTBEAT_INTERVAL_MS   30000UL
+#define HEARTBEAT_INTERVAL_MS   180000UL
 #define WIFI_RECONNECT_MS       5000UL
-#define HTTP_TIMEOUT_MS         8000`;
+#define HTTP_TIMEOUT_MS         10000`;
 
   function handleCopy() {
     navigator.clipboard?.writeText(configText);

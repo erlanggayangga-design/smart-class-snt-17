@@ -125,7 +125,7 @@ CREATE TABLE "settings" (
     "onTimeDeadline" TEXT NOT NULL DEFAULT '07:15',
     "lateGraceMinutes" INTEGER NOT NULL DEFAULT 0,
     "duplicateCooldownSeconds" INTEGER NOT NULL DEFAULT 60,
-    "deviceOfflineTimeoutSeconds" INTEGER NOT NULL DEFAULT 120,
+    "deviceOfflineTimeoutSeconds" INTEGER NOT NULL DEFAULT 300,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "settings_pkey" PRIMARY KEY ("id")

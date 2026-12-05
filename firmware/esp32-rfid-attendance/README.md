@@ -30,19 +30,20 @@ Indikator opsional:
 ## Langkah Konfigurasi & Flashing
 1. Buka dashboard **RFID Devices**, daftarkan perangkat (atau gunakan perangkat bawaan seperti `ESP32-GATE-01`), lalu salin **Device ID** dan **API Key**.
 2. Salin `config.example.h` menjadi `config.h` di folder yang sama dengan `.ino`.
-3. Isi `WIFI_SSID`, `WIFI_PASSWORD`, `API_BASE_URL` (contoh `http://192.168.1.50:3000`), `DEVICE_ID`, dan `DEVICE_API_KEY`.
-4. Pilih board **ESP32 Dev Module** di Arduino IDE, baud rate Serial Monitor `115200`, lalu Upload.
+3. Isi `WIFI_SSID`, `WIFI_PASSWORD`, `API_BASE_URL` (contoh `https://presensi-anda.vercel.app` atau `http://192.168.1.50:3000` untuk LAN), `DEVICE_ID`, dan `DEVICE_API_KEY`.
+4. Firmware mendukung otomatis **`https://`** (Vercel/Cloud) dan **`http://`** (LAN), dengan interval heartbeat 3 menit (`180000UL`) agar hemat kuota serverless.
+5. Pilih board **ESP32 Dev Module** di Arduino IDE, baud rate Serial Monitor `115200`, lalu Upload.
 
 ## Contoh Output Serial Monitor
 ```text
 ================================================
   PRESENSI — ESP32 RFID ATTENDANCE READER
-  Device ID: ESP32-GATE-01 | Firmware: 1.2.0
+  Device ID: ESP32-GATE-01 | Firmware: 1.3.0
 ================================================
 [RFID] RC522 siap (Firmware chip: 0x92, level logika 3.3V)
 [WIFI] Terhubung! IP: 192.168.1.114 | RSSI: -54 dBm
 [HEARTBEAT] HTTP 200 | RSSI: -54 dBm
 [RFID] Kartu terbaca: A4:1F:90:2B
-[API] Mengirim UID A4:1F:90:2B ke http://192.168.1.50:3000/api/rfid/tap...
+[API] Mengirim UID A4:1F:90:2B ke https://presensi-anda.vercel.app/api/rfid/tap...
 [OK 201] Aditya Pratama (X-IPA-1) | Status: PRESENT | Jam: 06:58:14
 ```

@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const setting = await prisma.setting.findUnique({ where: { id: "default" } });
     const tz = setting?.timezone || "Asia/Jakarta";
     const offlineTimeoutMs =
-      (setting?.deviceOfflineTimeoutSeconds ?? 120) * 1000;
+      (setting?.deviceOfflineTimeoutSeconds ?? 300) * 1000;
 
     const url = new URL(req.url);
     const dateParam = url.searchParams.get("date");

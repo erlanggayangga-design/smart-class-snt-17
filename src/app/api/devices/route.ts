@@ -25,7 +25,7 @@ export async function GET() {
     const setting = await prisma.setting.findUnique({ where: { id: "default" } });
     const tz = setting?.timezone || "Asia/Jakarta";
     const offlineTimeoutMs =
-      (setting?.deviceOfflineTimeoutSeconds ?? 120) * 1000;
+      (setting?.deviceOfflineTimeoutSeconds ?? 300) * 1000;
     const todayStr = formatDateInTz(new Date(), tz);
 
     const [devices, todayCounts] = await Promise.all([

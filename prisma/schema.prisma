@@ -161,7 +161,7 @@ model Setting {
   onTimeDeadline              String   @default("07:15")
   lateGraceMinutes            Int      @default(0)
   duplicateCooldownSeconds    Int      @default(60)
-  deviceOfflineTimeoutSeconds Int      @default(120)
+  deviceOfflineTimeoutSeconds Int      @default(300)
   updatedAt                   DateTime @updatedAt
 
   @@map("settings")

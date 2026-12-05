@@ -1,11 +1,15 @@
 /**
  * Firmware Presensi — RFID Attendance Management System
  * Target  : ESP32 DevKit v1 + MFRC522 (3.3V Logic)
- * Library : MFRC522 (miguelbalboa), ArduinoJson (>= 6.x / 7.x), WiFi, HTTPClient
+ * Library : MFRC522 (miguelbalboa), ArduinoJson (>= 6.x / 7.x),
+ *           WiFi, WiFiClientSecure, HTTPClient
+ * Mendukung server Cloud HTTPS (Vercel) maupun Server LAN HTTP.
  */
 
 #include <SPI.h>
 #include <WiFi.h>
+#include <WiFiClient.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <MFRC522.h>
 #include <ArduinoJson.h>
@@ -147,16 +151,41 @@ void rememberUidTap(const String& uid) {
 }
 
 // ----------------------------------------------------------------------------
+// Helper HTTP / HTTPS (otomatis memilih WiFiClientSecure untuk https://)
+// ----------------------------------------------------------------------------
+bool beginHttpClient(
+  HTTPClient& http,
+  WiFiClient& plainClient,
+  WiFiClientSecure& secureClient,
+  const String& url
+) {
+  http.setTimeout(HTTP_TIMEOUT_MS);
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+
+  if (url.startsWith("https://")) {
+    #ifdef API_ROOT_CA
+      secureClient.setCACert(API_ROOT_CA);
+    #else
+      secureClient.setInsecure();
+    #endif
+    return http.begin(secureClient, url);
+  }
+
+  return http.begin(plainClient, url);
+}
+
+// ----------------------------------------------------------------------------
 // Komunikasi REST API Backend
 // ----------------------------------------------------------------------------
 void sendHeartbeat() {
   if (WiFi.status() != WL_CONNECTED) return;
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
   String url = String(API_BASE_URL) + "/api/devices/heartbeat";
-  http.setTimeout(HTTP_TIMEOUT_MS);
 
-  if (!http.begin(url)) {
+  if (!beginHttpClient(http, plainClient, secureClient, url)) {
     Serial.println("[HEARTBEAT] Gagal inisialisasi HTTPClient");
     return;
   }
@@ -190,11 +219,12 @@ void submitAttendanceTap(const String& uid) {
     return;
   }
 
+  WiFiClient plainClient;
+  WiFiClientSecure secureClient;
   HTTPClient http;
   String url = String(API_BASE_URL) + "/api/rfid/tap";
-  http.setTimeout(HTTP_TIMEOUT_MS);
 
-  if (!http.begin(url)) {
+  if (!beginHttpClient(http, plainClient, secureClient, url)) {
     Serial.println("[API] Gagal membuka koneksi ke server.");
     signalError();
     return;
