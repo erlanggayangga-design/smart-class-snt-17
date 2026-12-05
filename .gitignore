@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+data/pgdata
+src/generated
+.env
+*.tsbuildinfo
+next-env.d.ts
+firmware/esp32-rfid-attendance/config.h

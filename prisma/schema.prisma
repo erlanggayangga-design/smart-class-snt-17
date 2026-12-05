@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+  TEACHER
+}
+
+enum CardStatus {
+  ACTIVE
+  INACTIVE
+  LOST
+  BLOCKED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+}
+
+enum DeviceEventType {
+  TAP_SUCCESS
+  TAP_DUPLICATE
+  TAP_UNKNOWN_CARD
+  TAP_INACTIVE_CARD
+  HEARTBEAT
+  ERROR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(ADMIN)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+model SchoolClass {
+  id              String    @id @default(cuid())
+  name            String    @unique
+  grade           String
+  homeroomTeacher String?
+  students        Student[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("classes")
+}
+
+model Student {
+  id          String       @id @default(cuid())
+  nis         String       @unique
+  fullName    String
+  classId     String
+  schoolClass SchoolClass  @relation(fields: [classId], references: [id], onDelete: Restrict)
+  isActive    Boolean      @default(true)
+  cards       RfidCard[]
+  attendances Attendance[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([classId])
+  @@index([fullName])
+  @@map("students")
+}
+
+model RfidCard {
+  id            String       @id @default(cuid())
+  uid           String       @unique
+  studentId     String
+  student       Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status        CardStatus   @default(ACTIVE)
+  issuedAt      DateTime     @default(now())
+  deactivatedAt DateTime?
+  notes         String?
+  attendances   Attendance[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+  @@map("rfid_cards")
+}
+
+model Device {
+  id              String       @id @default(cuid())
+  deviceCode      String       @unique
+  name            String
+  location        String
+  apiKey          String       @unique
+  firmwareVersion String       @default("1.0.0")
+  ipAddress       String?
+  isActive        Boolean      @default(true)
+  lastSeenAt      DateTime?
+  logs            DeviceLog[]
+  attendances     Attendance[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([lastSeenAt])
+  @@map("devices")
+}
+
+model DeviceLog {
+  id        String          @id @default(cuid())
+  deviceId  String
+  device    Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  eventType DeviceEventType
+  cardUid   String?
+  message   String
+  metadata  Json?
+  createdAt DateTime        @default(now())
+
+  @@index([deviceId, createdAt])
+  @@index([eventType, createdAt])
+  @@map("device_logs")
+}
+
+model Attendance {
+  id              String           @id @default(cuid())
+  studentId       String
+  student         Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  cardId          String?
+  card            RfidCard?        @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  deviceId        String?
+  device          Device?          @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  attendanceDate  String
+  checkInTime     DateTime         @default(now())
+  status          AttendanceStatus
+  lateMinutes     Int              @default(0)
+  cardUidSnapshot String
+  notes           String?
+  createdAt       DateTime         @default(now())
+
+  @@unique([studentId, attendanceDate])
+  @@index([attendanceDate])
+  @@index([status])
+  @@index([deviceId])
+  @@map("attendance")
+}
+
+model Setting {
+  id                          String   @id @default("default")
+  schoolName                  String   @default("")
+  schoolAddress               String   @default("")
+  academicYear                String   @default("2026/2027")
+  timezone                    String   @default("Asia/Jakarta")
+  checkInStartTime            String   @default("06:30")
+  onTimeDeadline              String   @default("07:15")
+  lateGraceMinutes            Int      @default(0)
+  duplicateCooldownSeconds    Int      @default(60)
+  deviceOfflineTimeoutSeconds Int      @default(120)
+  updatedAt                   DateTime @updatedAt
+
+  @@map("settings")
+}
